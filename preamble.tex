@@ -1,33 +1,20 @@
-% This is my favourite config for bibliography. Each one of the references can be briefly explained with the field "note".
-% Aspas contextualizadas
-\RequirePackage[autostyle=true]{csquotes}
+% Aspas contextualizadas (padrão do TG)
+\RequirePackage{csquotes}
 
-% Configuração BibLaTeX no padrão ABNT
+% Configuração BibLaTeX no padrão ABNT (alinhada ao TG: ABNT NBR 6023 puro,
+% alinhado à esquerda, sem recuo e sem notas explicativas abaixo das entradas)
 \RequirePackage[
   backend=biber,
-  style=abnt,              % Estilo ABNT (autor-data)
-  language=portuguese,     % Garante termos em português (ex.: "e", "et al.")
-  justify,                 % Justifica o texto das referências
-  indent                   % Aplica recuo conforme a norma se desejado
+  style=abnt,
+  language=portuguese,
+  maxcitenames=4,
+  maxbibnames=99,
+  giveninits=true,
+  sortcites=true,
+  doi=true,
+  uniquename=mininit,
+  uniquelist=minyear
 ]{biblatex}
-
-% O biblatex-abnt já formata os apelidos/sobrenomes em maiúsculas por padrão,
-% portanto os comandos manuais (\familynameformat) devem ser removidos.
-
-% Caso pretenda manter a exibição da nota explicativa abaixo de cada referência:
-\renewbibmacro*{begentry}{%
-  \iffieldundef{note}
-    {\undef\bbxnote}
-    {\savefield{note}{\bbxnote}%
-     \clearfield{note}}}
-
-\renewbibmacro*{finentry}{%
-  \restorefield{note}{\bbxnote}%
-  \iffieldundef{note}
-    {\finentry}
-    {\setunit{\finentrypunct\par\vspace{\bibitemsep}\nobreak}
-     \textit{\printfield{note}}%
-     \finentry}}
 
 \nocite{*}
 \addbibresource{bibl.bib}
@@ -193,3 +180,19 @@
   \end{minipage}
   \clearpage
 }
+
+% Numeração das seções com equivalente numérico hebraico (subseções permanecem em algarismos arábicos)
+\newcommand{\hebnum}[1]{%
+  \ifcase\value{#1}\or א׳\or ב׳\or ג׳\or ד׳\or ה׳\or ו׳\or ז׳\or ח׳\or ט׳\or י׳\fi
+}
+\protected\def\hebnumformat#1{\foreignlanguage{hebrew}{\upshape\frankruehlfont #1}}
+
+\renewcommand{\thesection}{%
+  \texorpdfstring{\hebnumformat{\hebnum{section}}}{\hebnum{section}}%
+}
+\renewcommand{\thesubsection}{\arabic{section}.\arabic{subsection}}
+
+% Ajusta a caixa do número de seção no sumário (TOC) para o numeral hebraico
+\makeatletter
+\patchcmd{\l@section}{\setlength\@tempdima{1.5em}}{\setlength\@tempdima{2.0em}}{}{}
+\makeatother
