@@ -1,0 +1,195 @@
+% This is my favourite config for bibliography. Each one of the references can be briefly explained with the field "note".
+% Aspas contextualizadas
+\RequirePackage[autostyle=true]{csquotes}
+
+% Configuração BibLaTeX no padrão ABNT
+\RequirePackage[
+  backend=biber,
+  style=abnt,              % Estilo ABNT (autor-data)
+  language=portuguese,     % Garante termos em português (ex.: "e", "et al.")
+  justify,                 % Justifica o texto das referências
+  indent                   % Aplica recuo conforme a norma se desejado
+]{biblatex}
+
+% O biblatex-abnt já formata os apelidos/sobrenomes em maiúsculas por padrão,
+% portanto os comandos manuais (\familynameformat) devem ser removidos.
+
+% Caso pretenda manter a exibição da nota explicativa abaixo de cada referência:
+\renewbibmacro*{begentry}{%
+  \iffieldundef{note}
+    {\undef\bbxnote}
+    {\savefield{note}{\bbxnote}%
+     \clearfield{note}}}
+
+\renewbibmacro*{finentry}{%
+  \restorefield{note}{\bbxnote}%
+  \iffieldundef{note}
+    {\finentry}
+    {\setunit{\finentrypunct\par\vspace{\bibitemsep}\nobreak}
+     \textit{\printfield{note}}%
+     \finentry}}
+
+\nocite{*}
+\addbibresource{bibl.bib}
+
+
+% Hyperref always required last one.
+\RequirePackage{hyperref}
+\makeatletter
+\pdfstringdefDisableCommands{\def\\{ }}%
+\hypersetup{%
+  hypertexnames=false,
+  hidelinks,
+  pdfstartview=Fit,%
+  pdfmenubar=true,%
+  pdftoolbar=true,%
+  bookmarksopen=false,%
+  pdftitle={\@docsubtitle},%
+  pdfauthor={\templateauthor},%
+  pdfsubject={\@doctitle},%
+  pdflang={\languagename},%
+  pdfkeywords={mathematics},%
+  pdfproducer={pdfTeX}}
+\makeatother
+
+% ---------
+\usepackage{fontspec}
+\usepackage{indentfirst}
+\usepackage[bidi=basic-r,layout=lists.tabular]{babel}
+
+% Idiomas: Português como principal, Hebraico como secundário
+\babelprovide[import,main]{portuguese}
+\babelprovide[import,mapdigits]{hebrew}
+
+% Fontes
+\babelfont{rm}{EB Garamond}
+% Fonte hebraica Shlomo com suporte a nikud
+\babelfont[hebrew]{rm}[
+  Path = /home/fabianorss/.local/share/fonts/,
+  Extension = .ttf,
+  UprightFont = Shlomo,
+  BoldFont = Shlomo
+]{Shlomo}
+
+\newfontfamily\stamsefaradfont[
+  Path = /home/fabianorss/.local/share/fonts/SoferStamSefarad/,
+  Extension = .ttf,
+  UprightFont = SoferStamSefarad,
+  BoldFont = SoferStamSefarad,
+  Script = Hebrew,
+  Renderer = HarfBuzz
+]{SoferStamSefarad}
+
+\newfontfamily\frankruehlfont[
+  Path = /home/fabianorss/.local/share/fonts/,
+  Extension = .ttf,
+  UprightFont = FrankRuehlCLM-Medium,
+  BoldFont = FrankRuehlCLM-Bold,
+  ItalicFont = FrankRuehlCLM-MediumOblique,
+  BoldItalicFont = FrankRuehlCLM-BoldOblique,
+  Script = Hebrew
+]{FrankRuehlCLM}
+
+% Setting up the titlepage (after babel and custom fonts are defined).
+\makeatletter%
+\title{{\Huge\color{gray!70!black}\protect\foreignlanguage{hebrew}{\protect\stamsefaradfont\@doctitle}}\\[0.5cm]{\Huge\color{gray}\textsc{\@docsubtitle}}}%
+\makeatother%
+\preauthor{}\postauthor{}
+\predate{}\postdate{}
+\date{}
+
+\definecolor{sidurgray}{RGB}{230,231,232}
+\definecolor{sidurborder}{RGB}{175,175,175}
+
+\newcommand{\hecaixa}[1]{%
+  \par\smallskip\noindent
+  {\setlength{\fboxsep}{3.5pt}\setlength{\fboxrule}{0.4pt}%
+  \fcolorbox{sidurborder}{sidurgray}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{%
+      \pardir TRT\textdir TRT\setlength{\parindent}{0pt}\setlength{\emergencystretch}{5em}#1%
+    }%
+  }}\par\smallskip
+}
+\newcommand{\hecaixainline}[1]{%
+  {\setlength{\fboxsep}{1.5pt}\setlength{\fboxrule}{0.3pt}%
+  \fcolorbox{sidurborder}{sidurgray}{\textdir TRT #1}}%
+}
+\newcommand{\ptcaixa}[1]{%
+  \par\smallskip\noindent
+  {\setlength{\fboxsep}{3pt}\setlength{\fboxrule}{0.4pt}%
+  \fcolorbox{sidurborder}{sidurgray}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{%
+      \setlength{\parindent}{0pt}\setlength{\emergencystretch}{3em}#1%
+    }%
+  }}\par\smallskip
+}
+\newcommand{\ptcaixainline}[1]{%
+  {\setlength{\fboxsep}{1.5pt}\setlength{\fboxrule}{0.3pt}%
+  \fcolorbox{sidurborder}{sidurgray}{#1}}%
+}
+
+\makeatletter
+\fancypagestyle{sidurhebrew}{%
+  \fancyhead{}%
+  \fancyhead[R]{\color{black}\nouppercase{\textit{\lastleftxmark}}}%
+  \fancyhead[L]{\color{black}\nouppercase{\textsc{\lastrightxmark}}}%
+  \fancyfoot{}%
+  \fancyfoot[R]{\pagenumber{rt}}%
+  \fancyfoot[L]{\fontsize{10pt}{10pt}\selectfont{\textcolor{gray!70!black}{\foreignlanguage{hebrew}{\renewcommand{\\}{ }\stamsefaradfont\@doctitle}}}}%
+  \fancyfoot[C]{\color{gray!70!black}\selectfont{\fontsize{10pt}{10pt}{\@footext}}}%
+  \renewcommand{\headrulewidth}{1pt}%
+}
+\fancypagestyle{sidurtrans}{%
+  \fancyhead{}%
+  \fancyhead[L]{\color{black}\nouppercase{\textit{\lastleftxmark}}}%
+  \fancyhead[R]{\color{black}\nouppercase{\textsc{\lastrightxmark}}}%
+  \fancyfoot{}%
+  \fancyfoot[L]{\pagenumber{lt}}%
+  \fancyfoot[R]{\fontsize{10pt}{10pt}\selectfont{\textcolor{gray!70!black}{\renewcommand{\\}{ }\textsc{\@docsubtitle}}}}%
+  \fancyfoot[C]{\color{gray!70!black}\selectfont{\fontsize{10pt}{10pt}{\@footext}}}%
+  \renewcommand{\headrulewidth}{1pt}%
+}
+\fancypagestyle{auxtwoside}{%
+  \fancyhead{}%
+  \fancyhead[CE,CO]{\nouppercase{\textsc{\leftmark}}}%
+  \fancyfoot{}%
+  \fancyfoot[RE]{\fontsize{10pt}{10pt}\selectfont{\textcolor{gray!70!black}{\foreignlanguage{hebrew}{\renewcommand{\\}{ }\stamsefaradfont\@doctitle}}}}%
+  \fancyfoot[LO]{\fontsize{10pt}{10pt}\selectfont{\textcolor{gray!70!black}{\renewcommand{\\}{ }\textsc{\@docsubtitle}}}}%
+  \fancyfoot[RO]{\pagenumber{rt}}%
+  \fancyfoot[LE]{\pagenumber{lt}}%
+  \renewcommand{\headrulewidth}{1pt}%
+}
+\makeatother
+
+\newcommand{\sidurpage}[3]{%
+  % --- PÁGINA 1: Hebraico (RTL) ---
+  \thispagestyle{sidurhebrew}%
+  \begin{otherlanguage}{hebrew}
+    \setlength{\parindent}{1.5em}%
+    \setlength{\emergencystretch}{5em}%
+    \fontsize{13.5pt}{18pt}\selectfont
+    #1
+  \end{otherlanguage}
+
+  % --- PÁGINA 2: Transliteração + Tradução ---
+  \clearpage
+  \addtocounter{page}{-1}%
+  \thispagestyle{sidurtrans}%
+  \noindent\begin{minipage}[t][0.43\textheight][t]{\textwidth}
+    \setlength{\parindent}{1em}%
+    \setlength{\emergencystretch}{3em}%
+    \fontsize{8.8pt}{10.8pt}\selectfont
+    \itshape
+    #2
+  \end{minipage}\par
+  \vfill
+  \noindent\textcolor{lightgray}{\rule{\textwidth}{0.6pt}}\par
+  \vfill
+  \noindent\begin{minipage}[t][0.43\textheight][t]{\textwidth}
+    \setlength{\parindent}{1em}%
+    \setlength{\emergencystretch}{3em}%
+    \fontsize{8.8pt}{10.8pt}\selectfont
+    #3
+  \end{minipage}
+  \clearpage
+}
